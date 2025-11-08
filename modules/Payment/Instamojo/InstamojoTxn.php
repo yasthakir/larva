@@ -7,7 +7,7 @@ use GuzzleHttp\Client;
 use Payment\Transaction\BaseTxn;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Session;
-use Illuminate\Support\Facades\Crypt as Crypt;
+use Illuminate\Support\Facades\Crypt;
 
 class InstamojoTxn extends BaseTxn
 {
@@ -21,7 +21,7 @@ class InstamojoTxn extends BaseTxn
     {
         parent::__construct($txnInfo);
 
-        $gatewayInfo = gateway_info('moneyfusions');
+        $gatewayInfo = gateway_info('instamojo');
         $this->api_url = $gatewayInfo->api_url;
     }
 
@@ -34,23 +34,11 @@ class InstamojoTxn extends BaseTxn
             Session::put('deposit_tnx', $this->txn);
 
             $paymentData = [
-                "totalPrice" => (float) $this->amount,
-                "article" => [
-                    [
-                        "sac" => 100,
-                        "chaussure" => 100,
-                    ]
-                ],
-                "personal_Info" => [
-                    [
-                        "userId" => $this->userId,
-                        "orderId" =>  $this->txn,
-                    ]
-                ],
-                "numeroSend"   => "01010101",
-                "nomclient"    => $this->userName,
-                "return_url"   => route('status.success', ['reftrn' => Crypt::encryptString($this->txn)]),
-                "webhook_url"  => route('ipn.moneyfusion'),
+                "purpose" => "Deposit " . $this->txn,
+                "amount" => (float) $this->amount,
+                "buyer_name" => $this->userName,
+                "redirect_url" => route('status.success', ['reftrn' => Crypt::encryptString($this->txn)]),
+                "webhook_url" => route('ipn.instamojo'),
             ];
 
 

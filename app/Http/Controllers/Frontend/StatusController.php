@@ -8,7 +8,7 @@ use App\Traits\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Session;
-use Txn;
+use App\Facades\Txn\TxnFacade as Txn;
 use Illuminate\Support\Facades\Cache;
 
 class StatusController extends Controller
@@ -30,25 +30,12 @@ class StatusController extends Controller
             return self::paymentSuccess($ref);
         }
 
-        $depositTnx = Session::get('deposit_tnx');
-        
-        
-        $txnData = Cache::get('txn_moenyfusion');
-    
-        if ($txnData) {
-            // success method call
-            self::paymentSuccess($txnData);
-    
-            Cache::forget('txn_moenyfusion');
-        } else {
-            \Log::warning("Money fusion IPN: Transaction not found in cache", [
-                'txn' => $depositTnx,
-                'request' => $request->all(),
-            ]);
+        if ($depositTnx = Session::get('deposit_tnx')) {
+            return self::paymentNotify($depositTnx, 'success');
         }
         
-
-        return self::paymentNotify($depositTnx, 'success');
+        notify()->error('Transaction not found');
+        return redirect()->route('user.dashboard');
 
     }
 
