@@ -1,0 +1,1 @@
+Route::post('ipn/fedapay', [IpnController::class, 'fedapay'])->name('ipn.fedapay');

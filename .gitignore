@@ -1,0 +1,16 @@
+﻿.env
+.env.backup
+vendor/
+node_modules/
+.phpunit.result.cache
+Homestead.json
+Homestead.yaml
+*.log
+.idea/
+.vscode/
+*.sqlite
+.DS_Store
+storage/framework/cache
+storage/framework/sessions
+storage/framework/views
+storage/logs
